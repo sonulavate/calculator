@@ -1,8 +1,41 @@
+import 'package:calculator/hidden_folder.dart';
 import 'package:flutter/material.dart';
 import 'register_page.dart';
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
+
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  void login() {
+    String email = emailController.text.trim();
+    String password = passwordController.text.trim();
+
+    if (email.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please enter email and password")),
+      );
+      return;
+    }
+
+    // 🔹 Dummy login check (tu Firebase / API नंतर जोडू शकतेस)
+    if (email == "test@gmail.com" && password == "123456") {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => HiddenFolderScreen()),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Invalid login credentials")),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,14 +63,24 @@ class LoginPage extends StatelessWidget {
                   children: [
                     const Text(
                       "Welcome Back 👋",
-                      style:
-                          TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 20),
 
-                    buildTextField("Email", Icons.email),
-                    buildTextField("Password", Icons.lock,
-                        isPassword: true),
+                    buildTextField(
+                      "Email",
+                      Icons.email,
+                      controller: emailController,
+                    ),
+                    buildTextField(
+                      "Password",
+                      Icons.lock,
+                      isPassword: true,
+                      controller: passwordController,
+                    ),
 
                     const SizedBox(height: 25),
 
@@ -51,7 +94,7 @@ class LoginPage extends StatelessWidget {
                             borderRadius: BorderRadius.circular(30),
                           ),
                         ),
-                        onPressed: () {},
+                        onPressed: login,
                         child: const Text(
                           "Login",
                           style: TextStyle(fontSize: 18),
@@ -62,17 +105,16 @@ class LoginPage extends StatelessWidget {
                     const SizedBox(height: 15),
 
                     TextButton(
-  onPressed: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const RegisterPage(),
-      ),
-    );
-  },
-  child: const Text("Don’t have an account? Register"),
-),
-
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const RegisterPage(),
+                          ),
+                        );
+                      },
+                      child: const Text("Don’t have an account? Register"),
+                    ),
                   ],
                 ),
               ),
@@ -83,18 +125,21 @@ class LoginPage extends StatelessWidget {
     );
   }
 
-  Widget buildTextField(String hint, IconData icon,
-      {bool isPassword = false}) {
+  Widget buildTextField(
+    String hint,
+    IconData icon, {
+    bool isPassword = false,
+    required TextEditingController controller,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: TextField(
+        controller: controller,
         obscureText: isPassword,
         decoration: InputDecoration(
           hintText: hint,
           prefixIcon: Icon(icon),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(30),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(30)),
           filled: true,
           fillColor: Colors.grey.shade100,
         ),
